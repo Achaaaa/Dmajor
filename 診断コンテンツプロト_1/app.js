@@ -316,24 +316,33 @@ const typeProfiles = {
 };
 
 const scaleOptions = [
-  { label: "1", value: -2, aria: "Aに近い" },
-  { label: "2", value: -1, aria: "ややAに近い" },
-  { label: "3", value: 0, aria: "中間" },
-  { label: "4", value: 1, aria: "ややBに近い" },
-  { label: "5", value: 2, aria: "Bに近い" },
+  { label: "", value: -2, aria: "Aに近い", size: "large" },
+  { label: "", value: -1, aria: "ややAに近い", size: "medium" },
+  { label: "", value: 0, aria: "中間", size: "small" },
+  { label: "", value: 1, aria: "ややBに近い", size: "medium" },
+  { label: "", value: 2, aria: "Bに近い", size: "large" },
 ];
 
 const form = document.querySelector("#diagnosisForm");
 const progressText = document.querySelector("#progressText");
 const progressBar = document.querySelector("#progressBar");
+const pageStatus = document.querySelector("#pageStatus");
+const prevButton = document.querySelector("#prevButton");
+const nextButton = document.querySelector("#nextButton");
 const resultButton = document.querySelector("#resultButton");
 const resetButton = document.querySelector("#resetButton");
 const resultPanel = document.querySelector("#resultPanel");
 
+const questionsPerPage = 5;
+const totalPages = Math.ceil(questions.length / questionsPerPage);
 const state = new Map();
+let currentPage = 0;
 
 function renderQuestions() {
-  form.innerHTML = questions
+  const start = currentPage * questionsPerPage;
+  const currentQuestions = questions.slice(start, start + questionsPerPage);
+
+  form.innerHTML = currentQuestions
     .map((item) => {
       const buttons = scaleOptions
         .map(
@@ -344,8 +353,12 @@ function renderQuestions() {
               name="q${item.no}"
               value="${option.value}"
               aria-label="${option.aria}"
+              ${state.get(item.no) === option.value ? "checked" : ""}
             />
-            <label for="q${item.no}_${option.value}">${option.label}</label>
+            <label
+              class="scale__dot scale__dot--${option.size}"
+              for="q${item.no}_${option.value}"
+            ></label>
           `,
         )
         .join("");
@@ -372,8 +385,20 @@ function renderQuestions() {
 function updateProgress() {
   const answered = state.size;
   const total = questions.length;
+  const pageQuestions = questions.slice(
+    currentPage * questionsPerPage,
+    currentPage * questionsPerPage + questionsPerPage,
+  );
+  const answeredOnPage = pageQuestions.filter((item) => state.has(item.no)).length;
+  const isLastPage = currentPage === totalPages - 1;
+
   progressText.textContent = `${answered} / ${total}`;
   progressBar.style.width = `${(answered / total) * 100}%`;
+  pageStatus.textContent = `${currentPage + 1} / ${totalPages}`;
+  prevButton.hidden = currentPage === 0;
+  nextButton.hidden = isLastPage;
+  nextButton.disabled = answeredOnPage !== pageQuestions.length;
+  resultButton.hidden = !isLastPage;
   resultButton.disabled = answered !== total;
 }
 
@@ -432,10 +457,22 @@ function renderResult() {
   resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function showPage(pageIndex) {
+  currentPage = Math.min(Math.max(pageIndex, 0), totalPages - 1);
+  resultPanel.hidden = true;
+  renderQuestions();
+  updateProgress();
+  document.querySelector(".diagnosis-panel").scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
+}
+
 function resetDiagnosis() {
   state.clear();
-  form.reset();
+  currentPage = 0;
   resultPanel.hidden = true;
+  renderQuestions();
   updateProgress();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -448,6 +485,14 @@ form.addEventListener("change", (event) => {
   const questionNo = Number(event.target.name.replace("q", ""));
   state.set(questionNo, Number(event.target.value));
   updateProgress();
+});
+
+prevButton.addEventListener("click", () => {
+  showPage(currentPage - 1);
+});
+
+nextButton.addEventListener("click", () => {
+  showPage(currentPage + 1);
 });
 
 resultButton.addEventListener("click", renderResult);

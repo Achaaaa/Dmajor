@@ -166,33 +166,55 @@ h1 {
   pointer-events: none;
 }
 
-.scale label {
-  height: 42px;
+.scale__dot {
+  height: 48px;
   min-width: 0;
-  border: 1px solid var(--ink);
-  background: var(--paper);
-  color: var(--ink);
+  border: 0;
+  background: transparent;
   display: grid;
   place-items: center;
-  font-size: 0.82rem;
-  font-weight: 700;
   transition:
-    background 140ms ease,
-    color 140ms ease,
     transform 140ms ease;
 }
 
-.scale input:checked + label {
-  background: var(--ink);
-  color: var(--paper);
+.scale__dot::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  transition:
+    background 140ms ease,
+    transform 140ms ease;
 }
 
-.scale input:focus-visible + label {
+.scale__dot--small::before {
+  width: 14px;
+  height: 14px;
+}
+
+.scale__dot--medium::before {
+  width: 20px;
+  height: 20px;
+}
+
+.scale__dot--large::before {
+  width: 28px;
+  height: 28px;
+}
+
+.scale input:checked + .scale__dot::before {
+  background: var(--ink);
+}
+
+.scale input:focus-visible + .scale__dot {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+  border-radius: 999px;
 }
 
-.scale label:hover {
+.scale__dot:hover {
   transform: translateY(-1px);
 }
 
@@ -200,7 +222,21 @@ h1 {
   display: flex;
   gap: 12px;
   justify-content: flex-end;
+  align-items: center;
   padding: 28px 0 40px;
+}
+
+#resetButton {
+  order: -1;
+  margin-right: auto;
+}
+
+.page-status {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+  min-width: 48px;
+  text-align: center;
 }
 
 .primary-button,
@@ -397,17 +433,28 @@ h1 {
     gap: 6px;
   }
 
-  .scale label {
-    height: 38px;
+  .scale__dot {
+    height: 44px;
   }
 
   .action-row {
     display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  #resetButton {
+    margin-right: 0;
   }
 
   .primary-button,
-  .ghost-button {
+  .ghost-button,
+  .page-status {
     width: 100%;
+  }
+
+  .page-status {
+    order: -1;
+    text-align: left;
   }
 
   .result-panel {
