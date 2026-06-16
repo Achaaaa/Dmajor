@@ -315,12 +315,9 @@ const typeProfiles = {
   },
 };
 
-const scaleOptions = [
-  { label: "", value: -2, aria: "Aに近い", size: "large" },
-  { label: "", value: -1, aria: "ややAに近い", size: "medium" },
-  { label: "", value: 0, aria: "中間", size: "small" },
-  { label: "", value: 1, aria: "ややBに近い", size: "medium" },
-  { label: "", value: 2, aria: "Bに近い", size: "large" },
+const choiceOptions = [
+  { key: "a", value: -1, aria: "Aを選択" },
+  { key: "b", value: 1, aria: "Bを選択" },
 ];
 
 const form = document.querySelector("#diagnosisForm");
@@ -344,7 +341,7 @@ function renderQuestions() {
 
   form.innerHTML = currentQuestions
     .map((item) => {
-      const buttons = scaleOptions
+      const buttons = choiceOptions
         .map(
           (option) => `
             <input
@@ -356,9 +353,12 @@ function renderQuestions() {
               ${state.get(item.no) === option.value ? "checked" : ""}
             />
             <label
-              class="scale__dot scale__dot--${option.size}"
+              class="choice-button choice-button--${option.key}"
               for="q${item.no}_${option.value}"
-            ></label>
+            >
+              <span>${option.key.toUpperCase()}</span>
+              ${item[option.key]}
+            </label>
           `,
         )
         .join("");
@@ -368,12 +368,8 @@ function renderQuestions() {
           <div class="question__number">${String(item.no).padStart(2, "0")}</div>
           <div class="question__body">
             <p class="question__title">${item.question}</p>
-            <div class="choice-row">
-              <div class="choice-label">${item.a}</div>
-              <div class="scale" role="radiogroup" aria-label="${item.question}">
-                ${buttons}
-              </div>
-              <div class="choice-label choice-label--b">${item.b}</div>
+            <div class="binary-choice" role="radiogroup" aria-label="${item.question}">
+              ${buttons}
             </div>
           </div>
         </article>
@@ -418,7 +414,7 @@ function calculateResult() {
       score,
       side,
       sideName,
-      strength: Math.min(Math.abs(score) / 10, 1),
+      strength: Math.min(Math.abs(score) / questionsPerPage, 1),
     };
   });
 
